@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('odwaz-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style>
   :root {
     --paper: #f7f7f6;
@@ -34,7 +35,7 @@
     --mono: 'Spline Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       --paper: #111315;
       --grid: rgba(255, 255, 255, 0.03);
       --surface: #181b1e;
@@ -46,9 +47,21 @@
       --forest: #0b0c0e;
     }
   }
+  :root[data-theme="dark"] {
+    --paper: #111315;
+    --grid: rgba(255, 255, 255, 0.03);
+    --surface: #181b1e;
+    --ink: #ececea;
+    --muted: #9ba0a6;
+    --line: #2a2e33;
+    --viridian: #d4b56a;
+    --brass: #d4b56a;
+    --forest: #0b0c0e;
+  }
 
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   body {
     background-color: var(--paper);
     background-image:
@@ -69,7 +82,7 @@
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
   @media (max-width: 600px) { .wrap { padding: 0 16px; } }
 
-  /* ---------- Hero ---------- */
+  /* ---------- Hero & Top Navigation ---------- */
   .hero {
     background-color: var(--forest);
     background-image:
@@ -77,8 +90,37 @@
       linear-gradient(90deg, var(--forest-line) 1px, transparent 1px);
     background-size: 32px 32px;
     color: var(--on-forest);
-    padding: 72px 0 56px;
+    padding: 22px 0 56px;
   }
+  .site-nav {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap;
+    padding: 0 0 18px; margin: 0 0 42px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .nav-links {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px;
+  }
+  .nav-links a {
+    color: var(--on-forest-muted); text-decoration: none;
+    font-size: 0.9rem; font-weight: 500;
+    transition: color .15s ease;
+  }
+  .nav-links a:hover { color: var(--brass-bright); }
+  .theme-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--on-forest);
+    font-family: var(--mono); font-size: 0.74rem; line-height: 1.2;
+    cursor: pointer; transition: border-color .15s ease, color .15s ease;
+  }
+  .theme-toggle:hover { border-color: var(--brass-bright); color: var(--brass-bright); }
+  .theme-toggle svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .theme-toggle .icon-moon { display: none; }
+  .theme-toggle[data-current-theme="dark"] .icon-sun { display: none; }
+  .theme-toggle[data-current-theme="dark"] .icon-moon { display: inline; }
+
   .hero h1 {
     font-family: var(--display);
     font-weight: 800;
@@ -155,7 +197,7 @@
   }
 
   /* ---------- Sections ---------- */
-  section.block { padding: 80px 0 0; }
+  section.block { padding: 80px 0 0; scroll-margin-top: 20px; }
   h2 {
     font-family: var(--display); font-weight: 700;
     font-size: clamp(1.7rem, 3.4vw, 2.3rem); letter-spacing: -0.025em; line-height: 1.1;
@@ -165,7 +207,7 @@
   h3 { font-family: var(--display); font-weight: 700; letter-spacing: -0.015em; margin: 0; }
 
 
-  /* Projects */
+  /* Projects & Expandable Video Demos */
   .feature {
     background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
     overflow: hidden;
@@ -187,6 +229,53 @@
     .feature .demo { padding: 0 20px 24px; }
   }
 
+  .media-box { position: relative; }
+  .media-box video.zoomable { cursor: zoom-in; transition: border-color .15s ease; }
+  .media-box:hover video.zoomable { border-color: var(--brass); }
+  .expand-btn {
+    position: absolute; right: 10px; bottom: 10px;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 9px; border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(22, 24, 27, 0.84);
+    color: var(--on-forest);
+    font-family: var(--mono); font-size: 0.7rem; line-height: 1.2;
+    cursor: pointer; opacity: 0.88;
+    transition: opacity .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .media-box:hover .expand-btn, .expand-btn:focus-visible { opacity: 1; border-color: var(--brass-bright); color: var(--brass-bright); }
+  .expand-btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  dialog.video-modal {
+    width: min(1100px, 94vw); max-width: 1100px;
+    margin: auto; padding: 18px 20px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px;
+    background: #121417; color: var(--on-forest);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  }
+  dialog.video-modal::backdrop {
+    background: rgba(11, 12, 14, 0.82);
+    backdrop-filter: blur(4px);
+  }
+  .modal-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin-bottom: 12px;
+  }
+  .modal-bar strong { font-family: var(--display); font-size: 1.08rem; }
+  .modal-close {
+    padding: 4px 11px; border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.24); background: transparent;
+    color: var(--on-forest); font-family: var(--mono); font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .modal-close:hover { border-color: var(--brass-bright); color: var(--brass-bright); }
+  dialog.video-modal video {
+    display: block; width: 100%; max-height: 76vh;
+    border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #0b0c0e;
+  }
+  .modal-caption { margin: 10px 0 0; color: var(--on-forest-muted); font-size: 0.86rem; }
+
   .stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; padding: 0; list-style: none; }
   .stack li {
     font-family: var(--mono); font-size: 0.74rem; color: var(--muted);
@@ -205,16 +294,23 @@
   .project .what { color: var(--brass); font-weight: 600; font-size: 0.95rem; margin: 0 0 12px; }
   .project p { margin: 0 0 14px; color: var(--ink); font-size: 0.97rem; }
   .project .stack { margin-top: auto; padding-top: 4px; }
-  .project .readmore { margin-bottom: 16px; }
+  .project .readmore, .project .links { margin-bottom: 16px; }
+  .project .links .readmore { margin-bottom: 0; }
+
   /* Agent orchestration: one lane per party, steps left to right in order */
+  .flow-scroll { overflow-x: auto; margin: 0 0 12px; border-radius: 14px; }
   .flow {
     --ok: #2f7d4f; --bad: #b4443a;
-    display: grid; grid-template-columns: 136px repeat(10, minmax(0, 1fr));
-    grid-template-rows: repeat(3, 172px);
+    display: grid; grid-template-columns: 134px repeat(10, minmax(0, 1fr));
+    grid-template-rows: repeat(3, 184px);
+    min-width: 1030px;
     background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
-    overflow: hidden; margin: 0 0 12px;
+    overflow: hidden; margin: 0;
   }
-  @media (prefers-color-scheme: dark) { .flow { --ok: #6cc28c; --bad: #e07a70; } }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .flow { --ok: #6cc28c; --bad: #e07a70; }
+  }
+  :root[data-theme="dark"] .flow { --ok: #6cc28c; --bad: #e07a70; }
   .flow .lane { grid-column: 1 / -1; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 0 14px; }
   .flow .lane:first-child { border-top: 0; }
   .flow .lane svg { width: 34px; height: 34px; flex: none; padding: 7px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface);
@@ -225,37 +321,54 @@
   .flow .lane small { display: block; color: var(--muted); font-size: 0.76rem; font-weight: 400; }
   .flow .lane.you { grid-row: 1; } .flow .lane.code { grid-row: 2; background: var(--paper); } .flow .lane.model { grid-row: 3; }
   .flow .wires { grid-column: 2 / -1; grid-row: 1 / -1; width: 100%; height: 100%; z-index: 1; }
-  .flow .wires path { fill: none; stroke: var(--muted); stroke-opacity: .5; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .flow .wires path {
+    fill: none; stroke: var(--muted); stroke-opacity: .5; stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    transition: stroke-opacity .18s ease, stroke-width .18s ease, stroke .18s ease;
+  }
   .flow .wires path.ai { stroke: var(--brass); stroke-opacity: .9; stroke-dasharray: 5 4; }
   .flow ol { display: contents; list-style: none; }
   .step {
     grid-row: var(--lane); grid-column: calc(var(--n) + 1); align-self: center; z-index: 2;
-    margin: 0 3px; padding: 7px 6px 9px; border-radius: 9px;
+    margin: 0 4px; padding: 8px 8px 10px; border-radius: 10px;
     background: var(--surface); border: 1.5px solid var(--ink);
-    font-size: 0.79rem; line-height: 1.3;
+    font-size: 0.8rem; line-height: 1.32;
+    transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease, border-color .16s ease;
   }
   .step b { display: block; font-weight: 600; }
-  .step > span:not(.n):not(.who):not(.art) { display: block; color: var(--muted); font-size: 0.7rem; margin-top: 2px; }
+  .step > span:not(.n):not(.who):not(.art) { display: block; color: var(--muted); font-size: 0.71rem; margin-top: 2px; }
   .step .n { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
   .step .who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .step.you { background: var(--brass-bright); border-color: var(--brass-bright); color: var(--forest); }
   .step.you > span, .step.you .n { color: rgba(22, 24, 27, 0.7); }
   .step.model { border-style: dashed; border-color: var(--brass); }
+  @media (min-width: 901px) {
+    .step:hover, .step:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+      z-index: 4;
+    }
+    .step.code:hover, .step.code:focus-visible { border-color: var(--brass); }
+    .flow.has-active .wires path { stroke-opacity: .16; }
+    .flow.has-active .wires path.is-connected { stroke: var(--brass); stroke-opacity: 1; stroke-width: 2.8; }
+    .flow.has-active .step:not(.is-active):not(.is-neighbor) { opacity: .55; }
+  }
   /* What each step produces, drawn small */
-  .art { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-height: 22px; margin: 4px 0 5px; }
+  .art { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-height: 22px; margin: 4px 0 6px; }
   .art svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .art .pill { font-family: var(--mono); font-size: 0.58rem; line-height: 1; padding: 3px 5px; border-radius: 99px; background: var(--forest); color: var(--brass-bright); white-space: nowrap; }
-  .art .snip, .art .diff, .art .checks { display: block; width: 100%; font-family: var(--mono); font-size: 0.56rem; line-height: 1.45; padding: 4px 4px; border-radius: 5px; background: var(--paper); border: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+  .art .pill { font-family: var(--mono); font-size: 0.6rem; line-height: 1; padding: 3px 6px; border-radius: 99px; background: var(--forest); color: var(--brass-bright); white-space: nowrap; }
+  .art .snip, .art .diff, .art .checks { display: block; width: 100%; font-family: var(--mono); font-size: 0.59rem; line-height: 1.45; padding: 4px 6px; border-radius: 5px; background: var(--paper); border: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
   .art .snip i { font-style: normal; color: var(--brass); }
   .art .diff .add { color: var(--ok); display: block; } .art .diff .del { color: var(--bad); display: block; }
   .art .checks span { color: var(--ok); display: block; }
   .flow-note { color: var(--muted); font-size: 0.9rem; max-width: 72ch; margin: 0 0 28px; }
   /* The deploy half of the path: six steps, and the cluster takes the third lane */
-  .flow.deploy { grid-template-columns: 164px repeat(6, minmax(0, 1fr)); }
+  .flow.deploy { grid-template-columns: 164px repeat(6, minmax(0, 1fr)); min-width: 820px; }
   .flow .lane.cluster { grid-row: 3; }
   .flow-lead { font-family: var(--display); font-weight: 700; font-size: 1.15rem; letter-spacing: -0.015em; margin: 0 0 12px; }
   @media (max-width: 900px) {
-    .flow { display: block; padding: 8px 16px; }
+    .flow-scroll { overflow-x: visible; }
+    .flow, .flow.deploy { display: block; min-width: 0; padding: 8px 16px; }
     .flow .lane, .flow .wires { display: none; }
     .flow ol { display: block; margin: 0; padding: 0; border-left: 2px solid var(--line); }
     .step { margin: 10px 0 10px 14px; position: relative; }
@@ -352,6 +465,21 @@
 
 <div class="hero">
   <div class="wrap">
+    <nav class="site-nav" aria-label="Sections">
+      <div class="nav-links">
+        <a href="#projects">Projects</a>
+        <a href="#platform">Platform</a>
+        <a href="#agents">Agentic AI</a>
+        <a href="#skills">Skills</a>
+        <a href="#roles">Where I fit</a>
+        <a href="#experience">Experience</a>
+      </div>
+      <button type="button" class="theme-toggle" id="home-theme-toggle" data-theme-toggle aria-label="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+        <span class="theme-label">Theme</span>
+      </button>
+    </nav>
     <h1>Odwa Matiwane</h1>
     <p class="role">Java developer &middot; building with agentic AI</p>
     <p class="pitch">
@@ -392,16 +520,21 @@
       <p class="what">Real-time customer data platform</p>
       <p>Apps send events; Gimba stitches them into one profile per customer, keeps segments current, and calls the app back when someone enters or leaves a segment. Gimba decides <em>who</em>. The app decides <em>what happens</em>, and Gimba reports on the result.</p>
       <p>Multi-tenant and reactive end to end: each event goes from ingest through Kafka to profile and segment updates without tying up a thread. Profiles can be rebuilt by replaying the append-only event log.</p>
-      <p class="links"><a class="readmore" href="https://odwaz.github.io/real-time-cdp/">Read the Gimba write-up</a></p>
+      <p class="links"><a class="readmore" href="/real-time-cdp/">Read the Gimba write-up</a></p>
       <ul class="stack">
         <li>Apache Kafka</li><li>Spring WebFlux</li><li>R2DBC</li><li>PostgreSQL JSONB</li><li>Event sourcing</li><li>CQRS</li><li>Resilience4j</li><li>Claude API</li><li>Property tests</li>
       </ul>
     </div>
-    <figure class="demo">
-      <video class="loop" muted loop playsinline preload="metadata" poster="media/gimba-run.jpg"
-             aria-label="Gimba's admin console from a real run: registered apps, the live event stream, a unified profile and its traits, segments, the AI segment builder, automations, webhook outcomes and analytics">
-        <source src="media/gimba-run.mp4" type="video/mp4">
-      </video>
+    <figure class="demo" data-demo-title="Gimba — Admin Console Run">
+      <div class="media-box">
+        <video class="loop" muted loop playsinline preload="metadata" poster="media/gimba-run.jpg"
+               aria-label="Gimba's admin console from a real run: registered apps, the live event stream, a unified profile and its traits, segments, the AI segment builder, automations, webhook outcomes and analytics">
+          <source src="media/gimba-run.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="expand-btn" id="expand-gimba" data-expand-video aria-label="Expand Gimba recording">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Expand
+        </button>
+      </div>
       <figcaption>A real run of the admin console: apps, live events, a unified profile, segments, webhook outcomes, analytics.</figcaption>
     </figure>
   </article>
@@ -411,15 +544,23 @@
       <h3>Wallet Microservices</h3>
       <p class="what">Distributed digital wallet</p>
       <p>A rand wallet as an API gateway and four reactive Spring Boot services. Every money movement is a balanced journal in a double-entry ledger, events leave through a transactional outbox, and money calls are idempotent. Ships with Argo CD GitOps onto AWS infrastructure defined in Terraform.</p>
-      <a class="readmore" href="https://odwaz.github.io/wallet-microservices/">Read the wallet write-up</a>
+      <p class="links">
+        <a class="readmore" href="/wallet-microservices/">Read the wallet write-up</a>
+        <a class="readmore" href="/wallet-microservices/api/">Try the API sandbox</a>
+      </p>
       <ul class="stack">
         <li>Spring WebFlux</li><li>R2DBC</li><li>Double-entry ledger</li><li>Outbox</li><li>OAuth2 + OTP</li><li>ArgoCD</li><li>Terraform</li>
       </ul>
-      <figure class="clip">
-        <video class="loop" muted loop playsinline preload="metadata" poster="media/wallet-run.jpg"
-               aria-label="Recording of zaripay, the wallet's web app: sign in with a one-time code, top up R500, send R120, and the balance and history update">
-          <source src="media/wallet-run.mp4" type="video/mp4">
-        </video>
+      <figure class="clip" data-demo-title="Wallet Microservices — Zaripay Run">
+        <div class="media-box">
+          <video class="loop" muted loop playsinline preload="metadata" poster="media/wallet-run.jpg"
+                 aria-label="Recording of zaripay, the wallet's web app: sign in with a one-time code, top up R500, send R120, and the balance and history update">
+            <source src="media/wallet-run.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="expand-btn" id="expand-wallet" data-expand-video aria-label="Expand Wallet Microservices recording">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Expand
+          </button>
+        </div>
         <figcaption>A real run: sign in with a one-time code, top up R500, send R120.</figcaption>
       </figure>
     </article>
@@ -427,15 +568,20 @@
       <h3>SpazaAPi</h3>
       <p class="what">Commerce and delivery for spaza shops</p>
       <p>Online ordering and delivery for South African spaza shops: an API gateway and six Spring Boot services coordinating through Kafka, idempotent payment-provider webhooks, and deliveries that recover from driver timeouts and offline drivers. Deploys to Amazon EKS in AWS&rsquo;s Cape Town region.</p>
-      <a class="readmore" href="https://odwaz.github.io/spaza-api/">Read the SpazaAPi write-up</a>
+      <a class="readmore" href="/spaza-api/">Read the SpazaAPi write-up</a>
       <ul class="stack">
         <li>Spring Boot</li><li>Spring Cloud Gateway</li><li>Apache Kafka</li><li>PostgreSQL</li><li>WebSocket</li><li>Amazon EKS</li><li>Terraform</li>
       </ul>
-      <figure class="clip">
-        <video class="loop" muted loop playsinline preload="metadata" poster="media/spaza-run.jpg"
-               aria-label="SpazaAPi's storefront and driver app from a real run: add to cart, cash checkout, order placed, the driver accepts, picks up and hands over with the customer's PIN">
-          <source src="media/spaza-run.mp4" type="video/mp4">
-        </video>
+      <figure class="clip" data-demo-title="SpazaAPi — Storefront &amp; Driver Run">
+        <div class="media-box">
+          <video class="loop" muted loop playsinline preload="metadata" poster="media/spaza-run.jpg"
+                 aria-label="SpazaAPi's storefront and driver app from a real run: add to cart, cash checkout, order placed, the driver accepts, picks up and hands over with the customer's PIN">
+            <source src="media/spaza-run.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="expand-btn" id="expand-spaza" data-expand-video aria-label="Expand SpazaAPi recording">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Expand
+          </button>
+        </div>
         <figcaption>A real run: order at the storefront, then the driver accepts, picks up and hands over with the PIN.</figcaption>
       </figure>
     </article>
@@ -444,7 +590,7 @@
 
 <section class="block" id="platform">
   <h2>How they ship</h2>
-  <p class="intro">The wallet ships with Argo CD GitOps to Amazon EKS, and SpazaAPi with a <code>kubectl</code> deploy from its pipeline, both on AWS infrastructure defined in Terraform. <a href="https://odwaz.github.io/platform/">Read the cloud deployments write-up</a>.</p>
+  <p class="intro">The wallet ships with Argo CD GitOps to Amazon EKS, and SpazaAPi with a <code>kubectl</code> deploy from its pipeline, both on AWS infrastructure defined in Terraform. <a href="/platform/">Read the cloud deployments write-up</a>.</p>
 
   <div class="pipeline-card">
     <header><h3>Gimba</h3><span>GitLab CI/CD, Maven on JDK 17</span></header>
@@ -496,46 +642,50 @@
     <ul class="stack">
       <li>Terraform</li><li>Terraform Cloud</li><li>Amazon EKS</li><li>RDS PostgreSQL</li><li>ECR</li><li>VPC networking</li><li>IAM + OIDC</li>
     </ul>
-    <p class="links" style="margin-top:18px"><a class="readmore" href="https://odwaz.github.io/platform/">Read the cloud deployments write-up</a></p>
+    <p class="links" style="margin-top:18px"><a class="readmore" href="/platform/">Read the cloud deployments write-up</a></p>
   </article>
 </section>
 
 <section class="block" id="agents">
   <h2>Agent orchestration</h2>
   <p class="intro">Coding agents work inside plain, deterministic code. The orchestrator decides who asked, which repository, which files and whether the tests pass. It calls a model at exactly two points, and a person approves at three.</p>
-  <div class="flow" role="figure" aria-label="The path of one GitHub issue to a merged pull request, across you, the orchestrator and the models">
-    <div class="lane you" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.9-3.8 3.8-5.8 7.2-5.8s6.3 2 7.2 5.8"/></svg><b>You<small>approve</small></b></div>
-    <div class="lane code" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5"/></svg><b>Orchestrator<small>plain code</small></b></div>
-    <div class="lane model" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5c.6 4.4 2.9 7 8 8.5-5.1 1.5-7.4 4.1-8 8.5-.6-4.4-2.9-7-8-8.5 5.1-1.5 7.4-4.1 8-8.5z"/></svg><b>Models<small>called, never in control</small></b></div>
-    <svg class="wires" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M50 50 C105 50 95 150 150 150"/><path class="ai" d="M150 150 C205 150 195 250 250 250"/><path class="ai" d="M250 250 C305 250 295 50 350 50"/><path d="M350 50 C405 50 395 150 450 150"/><path d="M450 150 C505 150 495 50 550 50"/><path d="M550 50 C605 50 595 150 650 150"/><path class="ai" d="M650 150 C705 150 695 250 750 250"/><path class="ai" d="M750 250 C805 250 795 150 850 150"/><path d="M850 150 C905 150 895 50 950 50"/></svg>
-    <ol role="list">
-      <li class="step you" style="--n:1;--lane:1"><span class="n">1</span><span class="who">You</span><span class="art" aria-hidden="true"><span class="pill">needs-spec</span></span><b>Label the issue</b></li>
-      <li class="step code" style="--n:2;--lane:2"><span class="n">2</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg></span><b>Check and gather</b><span>who asked, which repo</span></li>
-      <li class="step model" style="--n:3;--lane:3"><span class="n">3</span><span class="who">Model</span><span class="art" aria-hidden="true"><span class="snip">{<i>"goal"</i>,<br>&nbsp;<i>"files"</i>}</span></span><b>Claude drafts the spec</b><span>no tools</span></li>
-      <li class="step you" style="--n:4;--lane:1"><span class="n">4</span><span class="who">You</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="18.5" r="2.2"/><path d="M6 7.7v8.6M18 16.3V9a3 3 0 0 0-3-3h-4"/><path d="M13 3.6L10.6 6 13 8.4"/></svg></span><b>Review the spec</b><span>merge the spec PR</span></li>
-      <li class="step code" style="--n:5;--lane:2"><span class="n">5</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15.5h6M9 9h2"/></svg></span><b>Write it to the issue</b><span>request kept</span></li>
-      <li class="step you" style="--n:6;--lane:1"><span class="n">6</span><span class="who">You</span><span class="art" aria-hidden="true"><span class="pill">agent-ready</span></span><b>Approve the work</b></li>
-      <li class="step code" style="--n:7;--lane:2"><span class="n">7</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><b>Prepare a checkout</b><span>read-only, source files only</span></li>
-      <li class="step model" style="--n:8;--lane:3"><span class="n">8</span><span class="who">Model</span><span class="art" aria-hidden="true"><span class="diff"><span class="add">+ refund()</span><span class="del">- todo</span></span></span><b>Codex edits</b><span>only the patch leaves</span></li>
-      <li class="step code" style="--n:9;--lane:2"><span class="n">9</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><span class="checks"><span>✓ tests</span><span>✓ build</span></span></span><b>Test on a clean runner</b><span>then a draft PR</span></li>
-      <li class="step you" style="--n:10;--lane:1"><span class="n">10</span><span class="who">You</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.7v8.6M6.6 7.6c1 3 4.4 4.4 9.2 4.4"/></svg></span><b>Merge the PR</b></li>
-    </ol>
+  <div class="flow-scroll">
+    <div class="flow" role="figure" aria-label="The path of one GitHub issue to a merged pull request, across you, the orchestrator and the models">
+      <div class="lane you" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.9-3.8 3.8-5.8 7.2-5.8s6.3 2 7.2 5.8"/></svg><b>You<small>approve</small></b></div>
+      <div class="lane code" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5"/></svg><b>Orchestrator<small>plain code</small></b></div>
+      <div class="lane model" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5c.6 4.4 2.9 7 8 8.5-5.1 1.5-7.4 4.1-8 8.5-.6-4.4-2.9-7-8-8.5 5.1-1.5 7.4-4.1 8-8.5z"/></svg><b>Models<small>called, never in control</small></b></div>
+      <svg class="wires" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M50 50 C105 50 95 150 150 150"/><path class="ai" d="M150 150 C205 150 195 250 250 250"/><path class="ai" d="M250 250 C305 250 295 50 350 50"/><path d="M350 50 C405 50 395 150 450 150"/><path d="M450 150 C505 150 495 50 550 50"/><path d="M550 50 C605 50 595 150 650 150"/><path class="ai" d="M650 150 C705 150 695 250 750 250"/><path class="ai" d="M750 250 C805 250 795 150 850 150"/><path d="M850 150 C905 150 895 50 950 50"/></svg>
+      <ol role="list">
+        <li class="step you" tabindex="0" style="--n:1;--lane:1"><span class="n">1</span><span class="who">You</span><span class="art" aria-hidden="true"><span class="pill">needs-spec</span></span><b>Label the issue</b></li>
+        <li class="step code" tabindex="0" style="--n:2;--lane:2"><span class="n">2</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg></span><b>Check and gather</b><span>who asked, which repo</span></li>
+        <li class="step model" tabindex="0" style="--n:3;--lane:3"><span class="n">3</span><span class="who">Model</span><span class="art" aria-hidden="true"><span class="snip">{<i>"goal"</i>,<br>&nbsp;<i>"files"</i>}</span></span><b>Claude drafts the spec</b><span>no tools</span></li>
+        <li class="step you" tabindex="0" style="--n:4;--lane:1"><span class="n">4</span><span class="who">You</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="18.5" r="2.2"/><path d="M6 7.7v8.6M18 16.3V9a3 3 0 0 0-3-3h-4"/><path d="M13 3.6L10.6 6 13 8.4"/></svg></span><b>Review the spec</b><span>merge the spec PR</span></li>
+        <li class="step code" tabindex="0" style="--n:5;--lane:2"><span class="n">5</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15.5h6M9 9h2"/></svg></span><b>Write it to the issue</b><span>request kept</span></li>
+        <li class="step you" tabindex="0" style="--n:6;--lane:1"><span class="n">6</span><span class="who">You</span><span class="art" aria-hidden="true"><span class="pill">agent-ready</span></span><b>Approve the work</b></li>
+        <li class="step code" tabindex="0" style="--n:7;--lane:2"><span class="n">7</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><b>Prepare a checkout</b><span>read-only, source files only</span></li>
+        <li class="step model" tabindex="0" style="--n:8;--lane:3"><span class="n">8</span><span class="who">Model</span><span class="art" aria-hidden="true"><span class="diff"><span class="add">+ refund()</span><span class="del">- todo</span></span></span><b>Codex edits</b><span>only the patch leaves</span></li>
+        <li class="step code" tabindex="0" style="--n:9;--lane:2"><span class="n">9</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><span class="checks"><span>✓ tests</span><span>✓ build</span></span></span><b>Test on a clean runner</b><span>then a draft PR</span></li>
+        <li class="step you" tabindex="0" style="--n:10;--lane:1"><span class="n">10</span><span class="who">You</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.7v8.6M6.6 7.6c1 3 4.4 4.4 9.2 4.4"/></svg></span><b>Merge the PR</b></li>
+      </ol>
+    </div>
   </div>
   <p class="flow-note">Every handoff to a model goes through the orchestrator, and nothing a model returns reaches your repository untested. The orchestrator stops and publishes nothing if the issue, the approval or the default branch changes mid-run.</p>
   <p class="flow-lead">After the merge</p>
-  <div class="flow deploy" role="figure" aria-label="The path of a merged pull request to a running release, across you, the orchestrator and the cluster">
-    <div class="lane you" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.9-3.800 3.800-5.800 7.200-5.800s6.300 2 7.200 5.800"/></svg><b>You<small>approve</small></b></div>
-    <div class="lane code" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5"/></svg><b>Orchestrator<small>plain code</small></b></div>
-    <div class="lane cluster" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg><b>Cluster<small>Argo CD</small></b></div>
-    <svg class="wires" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true"><path d="M50 150 C105 150 95 50 150 50"/><path d="M150 50 C205 50 195 250 250 250"/><path d="M250 250 C305 250 295 150 350 150"/><path d="M350 150 H450"/><path d="M450 150 H550"/></svg>
-    <ol role="list">
-      <li class="step code" style="--n:1;--lane:2"><span class="n">11</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><span class="pill">release</span></span><b>Open a release PR</b><span>only the images that changed</span></li>
-      <li class="step you" style="--n:2;--lane:1"><span class="n">12</span><span class="who">You</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="5.500" r="2.200"/><circle cx="6" cy="18.500" r="2.200"/><circle cx="18" cy="12" r="2.200"/><path d="M6 7.700v8.600M6.600 7.600c1 3 4.400 4.400 9.200 4.400"/></svg></span><b>Review the release</b><span>merging it is the deployment</span></li>
-      <li class="step code" style="--n:3;--lane:3"><span class="n">13</span><span class="who">Argo CD</span><span class="art" aria-hidden="true"><span class="snip">image: <i>new tag</i></span></span><b>Argo CD syncs, then smoke-checks</b><span>every app healthy, the API answering</span></li>
-      <li class="step code" style="--n:4;--lane:2"><span class="n">14</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><span class="checks"><span>✓ smoke</span></span></span><b>Record the verdict</b><span>a fresh failed release is rolled back</span></li>
-      <li class="step code" style="--n:5;--lane:2"><span class="n">15</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><span class="pill">shipped</span></span><b>Tell the issues</b><span>their change is running</span></li>
-      <li class="step code" style="--n:6;--lane:2"><span class="n">16</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span><b>Promote</b><span>a pull request moves the next environment</span></li>
-    </ol>
+  <div class="flow-scroll">
+    <div class="flow deploy" role="figure" aria-label="The path of a merged pull request to a running release, across you, the orchestrator and the cluster">
+      <div class="lane you" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.9-3.800 3.800-5.800 7.200-5.800s6.300 2 7.200 5.800"/></svg><b>You<small>approve</small></b></div>
+      <div class="lane code" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5"/></svg><b>Orchestrator<small>plain code</small></b></div>
+      <div class="lane cluster" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg><b>Cluster<small>Argo CD</small></b></div>
+      <svg class="wires" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true"><path d="M50 150 C105 150 95 50 150 50"/><path d="M150 50 C205 50 195 250 250 250"/><path d="M250 250 C305 250 295 150 350 150"/><path d="M350 150 H450"/><path d="M450 150 H550"/></svg>
+      <ol role="list">
+        <li class="step code" tabindex="0" style="--n:1;--lane:2"><span class="n">11</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><span class="pill">release</span></span><b>Open a release PR</b><span>only the images that changed</span></li>
+        <li class="step you" tabindex="0" style="--n:2;--lane:1"><span class="n">12</span><span class="who">You</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="5.500" r="2.200"/><circle cx="6" cy="18.500" r="2.200"/><circle cx="18" cy="12" r="2.200"/><path d="M6 7.700v8.600M6.600 7.600c1 3 4.400 4.400 9.200 4.400"/></svg></span><b>Review the release</b><span>merging it is the deployment</span></li>
+        <li class="step code" tabindex="0" style="--n:3;--lane:3"><span class="n">13</span><span class="who">Argo CD</span><span class="art" aria-hidden="true"><span class="snip">image: <i>new tag</i></span></span><b>Argo CD syncs, then smoke-checks</b><span>every app healthy, the API answering</span></li>
+        <li class="step code" tabindex="0" style="--n:4;--lane:2"><span class="n">14</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><span class="checks"><span>✓ smoke</span></span></span><b>Record the verdict</b><span>a fresh failed release is rolled back</span></li>
+        <li class="step code" tabindex="0" style="--n:5;--lane:2"><span class="n">15</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><span class="pill">shipped</span></span><b>Tell the issues</b><span>their change is running</span></li>
+        <li class="step code" tabindex="0" style="--n:6;--lane:2"><span class="n">16</span><span class="who">Orchestrator</span><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span><b>Promote</b><span>a pull request moves the next environment</span></li>
+      </ol>
+    </div>
   </div>
   <p class="flow-note">A release is a reviewed commit in a separate deployments repository, so rolling back is reverting that commit.</p>
   <article class="project">
@@ -664,23 +814,115 @@
 
 </main>
 
+<dialog class="video-modal" id="video-modal" aria-labelledby="video-modal-title">
+  <div class="modal-bar">
+    <strong id="video-modal-title">Project Demo</strong>
+    <button type="button" class="modal-close" id="video-modal-close">Close (Esc)</button>
+  </div>
+  <video id="video-modal-player" controls playsinline loop muted></video>
+  <p class="modal-caption" id="video-modal-caption"></p>
+</dialog>
+
+<script src="/assets/site.js"></script>
 <script>
   document.getElementById('y').textContent = new Date().getFullYear();
+
   // Project clips loop silently while on screen; with reduced motion they show controls instead.
   (function () {
     var loops = document.querySelectorAll('video.loop');
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still || !('IntersectionObserver' in window)) {
       loops.forEach(function (v) { v.controls = true; });
-      return;
+    } else {
+      loops.forEach(function (v) { v.classList.add('zoomable'); });
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) e.target.play().catch(function () { e.target.controls = true; e.target.classList.remove('zoomable'); });
+          else e.target.pause();
+        });
+      }, { threshold: 0.4 });
+      loops.forEach(function (v) { io.observe(v); });
     }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) e.target.play().catch(function () { e.target.controls = true; });
-        else e.target.pause();
+
+    // Expandable lightbox for project demo videos
+    var modal = document.getElementById('video-modal');
+    var player = document.getElementById('video-modal-player');
+    var titleEl = document.getElementById('video-modal-title');
+    var capEl = document.getElementById('video-modal-caption');
+    var closeBtn = document.getElementById('video-modal-close');
+
+    function openVideoModal(fig) {
+      if (!modal || typeof modal.showModal !== 'function' || !fig) return;
+      var vid = fig.querySelector('video');
+      var srcEl = vid && vid.querySelector('source');
+      var src = (srcEl && srcEl.getAttribute('src')) || (vid && vid.currentSrc);
+      if (!src) return;
+      titleEl.textContent = fig.getAttribute('data-demo-title') || 'Project Demo';
+      var fc = fig.querySelector('figcaption');
+      capEl.textContent = fc ? fc.textContent : '';
+      player.poster = vid.getAttribute('poster') || '';
+      player.src = src;
+      player.currentTime = vid.currentTime || 0;
+      modal.showModal();
+      player.play().catch(function () {});
+    }
+
+    function closeVideoModal() {
+      if (!modal || !modal.open) return;
+      modal.close();
+    }
+
+    if (modal) {
+      modal.addEventListener('close', function () {
+        player.pause();
+        player.removeAttribute('src');
+        player.load();
       });
-    }, { threshold: 0.4 });
-    loops.forEach(function (v) { io.observe(v); });
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeVideoModal();
+      });
+      if (closeBtn) closeBtn.addEventListener('click', closeVideoModal);
+
+      document.querySelectorAll('[data-expand-video]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openVideoModal(btn.closest('figure'));
+        });
+      });
+      loops.forEach(function (v) {
+        v.addEventListener('click', function () {
+          if (!v.controls) openVideoModal(v.closest('figure'));
+        });
+      });
+    }
+
+    // Agent orchestration swimlanes: highlight connected wires and neighbor steps on hover/focus
+    document.querySelectorAll('.flow').forEach(function (flow) {
+      var steps = Array.prototype.slice.call(flow.querySelectorAll('.step'));
+      var paths = Array.prototype.slice.call(flow.querySelectorAll('.wires path'));
+
+      function clearActive() {
+        flow.classList.remove('has-active');
+        steps.forEach(function (s) { s.classList.remove('is-active', 'is-neighbor'); });
+        paths.forEach(function (p) { p.classList.remove('is-connected'); });
+      }
+
+      function setActive(idx) {
+        clearActive();
+        flow.classList.add('has-active');
+        steps[idx].classList.add('is-active');
+        if (steps[idx - 1]) steps[idx - 1].classList.add('is-neighbor');
+        if (steps[idx + 1]) steps[idx + 1].classList.add('is-neighbor');
+        if (paths[idx - 1]) paths[idx - 1].classList.add('is-connected');
+        if (paths[idx]) paths[idx].classList.add('is-connected');
+      }
+
+      steps.forEach(function (step, idx) {
+        step.addEventListener('mouseenter', function () { setActive(idx); });
+        step.addEventListener('mouseleave', clearActive);
+        step.addEventListener('focus', function () { setActive(idx); });
+        step.addEventListener('blur', clearActive);
+      });
+    });
   })();
 </script>
 </body>

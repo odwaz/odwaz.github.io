@@ -5,15 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpazaAPi — Commerce and Delivery for Spaza Shops | Odwa Matiwane</title>
 <meta name="description" content="Commerce and delivery for South African spaza shops: a gateway and six Spring Boot services coordinating through Kafka, with the service map, topics, sequence flows, failure handling, event contracts and schema.">
+<meta property="og:title" content="SpazaAPi — Commerce and Delivery for Spaza Shops | Odwa Matiwane">
+<meta property="og:description" content="Online ordering and delivery for South African spaza shops: an API gateway and six Spring Boot services coordinating through Apache Kafka.">
+<meta property="og:image" content="https://odwaz.github.io/media/spaza-architecture.jpg">
+<meta name="theme-color" content="#16181b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316181b'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23d4b56a'%3EOM%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/writeup.css?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/writeup.css?v=4">
+<script>try{var t=localStorage.getItem('odwaz-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
 <body>
 <div class="wrap">
 
 <nav class="topbar">
-  <a class="back" href="https://odwaz.github.io/">&larr; Odwa Matiwane</a>
-  <span class="crumb">projects / <b>spaza-api</b></span>
+  <a class="back" href="/">&larr; Odwa Matiwane</a>
+  <div class="topbar-right">
+    <span class="crumb">projects / <b>spaza-api</b></span>
+    <button type="button" class="theme-toggle" id="spaza-theme-toggle" data-theme-toggle aria-label="Switch theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+      <span class="theme-label">Theme</span>
+    </button>
+  </div>
 </nav>
 
 <header>
@@ -34,6 +49,17 @@
   </div>
 </header>
 
+<nav class="jumpbar" aria-label="On this page">
+  <span class="jump-label">On this page:</span>
+  <a href="#high-level">High-level design</a>
+  <a href="#sequences">Sequence flows</a>
+  <a href="#failures">Failure modes</a>
+  <a href="#contracts">Event contracts</a>
+  <a href="#schema">Schema</a>
+  <a href="#security">Security</a>
+  <a href="#stack">Stack &amp; CI/CD</a>
+</nav>
+
 <figure class="run">
   <video controls playsinline preload="none" poster="/media/spaza-architecture.jpg" aria-label="SpazaAPi architecture walkthrough, 2 minutes 32 seconds">
     <source src="/media/spaza-architecture.mp4" type="video/mp4">
@@ -44,7 +70,7 @@
 
 <!-- ============================== HIGH-LEVEL DESIGN ============================== -->
 
-<h2>High-level design</h2>
+<h2 id="high-level">High-level design</h2>
 <p class="section-sub">Every request enters through the gateway. Services own their tables and talk over Kafka for anything that can happen after the response; the few calls that must happen inside a request are plain HTTP between services.</p>
 
 <div class="diagram-card">
@@ -189,7 +215,7 @@
 
 <!-- ============================== LOW-LEVEL DESIGN ============================== -->
 
-<h2>Low-level design</h2>
+<h2 id="sequences">Low-level design</h2>
 
 <h3>1. Checkout</h3>
 <p class="section-sub">Money is settled inside the request; stock and delivery follow from the event.</p>
@@ -320,7 +346,7 @@
   <p class="diagram-foot">Delivery status maps onto order status as: assigned or picked up &rarr; <b>PROCESSING</b>, in transit &rarr; <b>SHIPPED</b>, delivered &rarr; <b>DELIVERED</b>, and failed, cancelled, unreachable or returned &rarr; <b>CANCELLED</b>. The two paths (4a, 4b) can arrive in either order or twice; the backwards-status rule in step 6 makes that harmless.</p>
 </div>
 
-<h3 style="margin-top:36px">3. Failure and compensation</h3>
+<h3 id="failures" style="margin-top:36px">3. Failure and compensation</h3>
 <div class="spec-scroll">
 <table class="spec">
   <thead><tr><th>When</th><th>What happens</th></tr></thead>
@@ -338,7 +364,7 @@
 </table>
 </div>
 
-<h3 style="margin-top:36px">4. Event contracts</h3>
+<h3 id="contracts" style="margin-top:36px">4. Event contracts</h3>
 <div class="code-pair">
   <div>
     <p class="code-label"><b>order.events</b> · ORDER_PLACED</p>
@@ -389,7 +415,7 @@
 </div>
 <p class="section-sub" style="margin-top:12px">CDP events identify the customer by email and phone rather than spaza's own id, and carry a correlation id derived from the business fact (<code>order-27-paid</code>), so the same fact reported from two code paths is stored once.</p>
 
-<h3 style="margin-top:36px">5. Tables per service</h3>
+<h3 id="schema" style="margin-top:36px">5. Tables per service</h3>
 <p class="section-sub">One PostgreSQL database; each table belongs to exactly one service.</p>
 <div class="spec-scroll">
 <table class="spec">
@@ -405,7 +431,7 @@
 </table>
 </div>
 
-<h2>Security at the edge</h2>
+<h2 id="security">Security at the edge</h2>
 <ul class="points">
   <li>The gateway verifies every token's signature, strips any identity headers the client sent, and sets its own from the verified claims. Services read identity only from those headers.</li>
   <li><code>/private/**</code> and business analytics are staff-only. A driver can act only on deliveries and profile routes carrying their own driver id.</li>
@@ -414,7 +440,7 @@
   <li>Payment-provider webhooks are rejected unless their signature verifies and the amount matches what was charged.</li>
 </ul>
 
-<h2>Tech stack</h2>
+<h2 id="stack">Tech stack</h2>
 <div class="stack-group">
   <p class="stack-label">Services</p>
   <div class="chips">
@@ -458,11 +484,25 @@
   </div>
 </div>
 
+<nav class="project-nav" aria-label="Other project write-ups">
+  <a class="prev" href="/wallet-microservices/">
+    <span class="dir">&larr; Previous write-up</span>
+    <strong>Wallet Microservices</strong>
+    <span class="sub">Double-entry ledger, transactional outbox and API sandbox</span>
+  </a>
+  <a class="next" href="/platform/">
+    <span class="dir">Next write-up &rarr;</span>
+    <strong>Cloud Deployments</strong>
+    <span class="sub">Terraform Cloud, Amazon EKS and three delivery paths</span>
+  </a>
+</nav>
+
 <footer>
-  <span>SpazaAPi, designed and built by <a href="https://odwaz.github.io/">Odwa Matiwane</a></span>
+  <span>SpazaAPi, designed and built by <a href="/">Odwa Matiwane</a></span>
   <span>Source available on request: <a href="mailto:odwadevwork@gmail.com">odwadevwork@gmail.com</a></span>
 </footer>
 
 </div>
+<script src="/assets/site.js"></script>
 </body>
 </html>
